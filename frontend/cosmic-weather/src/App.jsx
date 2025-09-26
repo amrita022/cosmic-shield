@@ -4,13 +4,14 @@ import { useState, useMemo } from 'react'
 import './App.css'
 import { AppProvider, useApp } from './context/AppContext'
 import Controls from './components/Controls'
-import ForecastCharts from './components/ForecastCharts'
 import PremiumCard from './components/PremiumCard'
 import LossChart from './components/LossChart'
 import ExplainPanel from './components/ExplainPanel'
 import RiskModel from './components/RiskModel'
 import { AlertsPanel, AlertsToasts } from './components/Alerts'
 import RealtimeAnalytics from './components/RealtimeAnalytics'
+import Confidence from './components/Confidence'
+
 import { 
   Box, 
   Container, 
@@ -228,12 +229,8 @@ function Shell() {
       label: 'Real-Time Analytics', 
       color: '#4f46e5',
     },
-    { 
-      id: 'maps', 
-      icon: Public, 
-      label: 'Orbit Maps', 
-      color: '#10b981',
-    },
+    { id: 'confidence', icon: MonetizationOn, label: 'Confidence', color: '#10b981' },
+
     { 
       id: 'research', 
       icon: Science, 
@@ -422,89 +419,9 @@ function Shell() {
       case 'risk':
         return <RiskModel />
       
-      case 'maps':
-        return (
-          <Box id="maps" sx={{ py: 6 }}>
-            {/* Earth Globe Section */}
-            <Box 
-              sx={{ 
-                position: 'relative',
-                background: 'linear-gradient(135deg, #000000 0%, #0a0a0a 100%)',
-                minHeight: '60vh',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                overflow: 'hidden',
-                mb: 6,
-                '&::before': {
-                  content: '""',
-                  position: 'absolute',
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  background: `
-                    radial-gradient(circle at 20% 50%, rgba(79, 70, 229, 0.1) 0%, transparent 50%),
-                    radial-gradient(circle at 80% 20%, rgba(124, 58, 237, 0.05) 0%, transparent 50%),
-                    radial-gradient(circle at 40% 80%, rgba(6, 182, 212, 0.08) 0%, transparent 50%)
-                  `,
-                }
-              }}
-            >
-              <Container maxWidth="xl" sx={{ position: 'relative', zIndex: 10, textAlign: 'center' }}>
-                {/* Earth Image Container */}
-                <Box
-                  sx={{
-                    width: { xs: 200, md: 300, lg: 400 },
-                    height: { xs: 200, md: 300, lg: 400 },
-                    margin: '0 auto 3rem auto',
-                    backgroundImage: 'url("https://images.unsplash.com/photo-1446776877081-d282a0f896e2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2072&q=80")',
-                    backgroundSize: 'cover',
-                    backgroundPosition: 'center',
-                    borderRadius: '50%',
-                    boxShadow: `
-                      0 0 100px rgba(79, 70, 229, 0.3),
-                      0 0 200px rgba(124, 58, 237, 0.2),
-                      0 0 300px rgba(6, 182, 212, 0.1),
-                      inset 0 0 50px rgba(255, 255, 255, 0.1)
-                    `,
-                    border: '2px solid rgba(79, 70, 229, 0.3)',
-                    animation: 'float 6s ease-in-out infinite',
-                    position: 'relative',
-                    '&::after': {
-                      content: '""',
-                      position: 'absolute',
-                      top: -10,
-                      left: -10,
-                      right: -10,
-                      bottom: -10,
-                      borderRadius: '50%',
-                      border: '1px solid rgba(79, 70, 229, 0.2)',
-                      animation: 'pulse 3s ease-in-out infinite',
-                    }
-                  }}
-                />
-
-                {/* Orbit Maps Content */}
-                <Typography variant="h4" gutterBottom>
-                  Orbit Visualization
-                </Typography>
-                <Typography color="text.secondary" sx={{ mb: 4 }}>
-                  Real-time satellite orbit tracking and space weather mapping
-                </Typography>
-              </Container>
-            </Box>
-            
-            <Grid container spacing={3}>
-              <Grid item xs={12} md={6}>
-                <PremiumCard />
-              </Grid>
-              <Grid item xs={12} md={6}>
-                <LossChart />
-              </Grid>
-            </Grid>
-          </Box>
-        )
+        case 'confidence':
+          return <Confidence />
+        
       
       case 'research':
         return (
