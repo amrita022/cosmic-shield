@@ -8,6 +8,7 @@ import ForecastCharts from './components/ForecastCharts'
 import PremiumCard from './components/PremiumCard'
 import LossChart from './components/LossChart'
 import ExplainPanel from './components/ExplainPanel'
+import RiskModel from './components/RiskModel'
 import { AlertsPanel, AlertsToasts } from './components/Alerts'
 import RealtimeAnalytics from './components/RealtimeAnalytics'
 import { 
@@ -220,6 +221,7 @@ function Shell() {
       label: 'Dashboard', 
       color: '#06b6d4',
     },
+    { id: 'risk', icon: Warning, label: 'Risk', color: '#f59e0b' },
     { 
       id: 'analytics', 
       icon: Analytics, 
@@ -417,6 +419,8 @@ function Shell() {
       
       case 'analytics':
         return <RealtimeAnalytics />
+      case 'risk':
+        return <RiskModel />
       
       case 'maps':
         return (
