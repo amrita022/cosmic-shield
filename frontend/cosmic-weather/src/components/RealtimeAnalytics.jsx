@@ -28,21 +28,28 @@ export default function RealtimeAnalytics() {
     setLoading(true);
     setErr(null);
     try {
-      const r = await fetch('http://localhost:3001/api/realtime', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({})
+      const r = await fetch('http://localhost:3001/api/live-predict', {
+        method: 'GET',
+        headers: { Accept: 'application/json' }
       });
+      const ct = r.headers.get('content-type') || '';
+      if (!ct.includes('application/json')) {
+        const text = await r.text();
+        throw new Error(`Expected JSON, got ${ct}. First bytes: ${text.slice(0,120)}`);
+      }
       const json = await r.json();
-      if (!r.ok || json.error) throw new Error(json.error || 'Request failed');
+      if (!r.ok || json.success === false || json.error) {
+        throw new Error(json.error || 'Request failed');
+      }
       setData(json);
     } catch (e) {
       setErr(String(e.message || e));
+      setData(null);
     } finally {
       setLoading(false);
     }
   };
-
+  
   useEffect(() => {
     fetchData();
   }, []);

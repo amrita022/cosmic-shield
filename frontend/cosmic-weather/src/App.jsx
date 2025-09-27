@@ -1,9 +1,8 @@
 // src/App.jsx
 import React from 'react'
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import './App.css'
 import { AppProvider, useApp } from './context/AppContext'
-import Controls from './components/Controls'
 import PremiumCard from './components/PremiumCard'
 import LossChart from './components/LossChart'
 import ExplainPanel from './components/ExplainPanel'
@@ -11,6 +10,11 @@ import RiskModel from './components/RiskModel'
 import { AlertsPanel, AlertsToasts } from './components/Alerts'
 import RealtimeAnalytics from './components/RealtimeAnalytics'
 import Confidence from './components/Confidence'
+import Pricing from './components/Pricing'
+import News from './components/News'
+import FlaskDashboard from './components/FlaskDashboard'
+import InsuranceProvider from './components/InsuranceProvider'
+
 
 import { 
   Box, 
@@ -34,7 +38,13 @@ import {
   ListItemIcon,
   ListItemText,
   Divider,
-  Drawer
+  Drawer,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  CircularProgress
 } from '@mui/material'
 import { 
   Rocket,
@@ -50,7 +60,10 @@ import {
   Security,
   Cloud,
   Menu as MenuIcon,
-  Close
+  Close,
+  Email,
+  CheckCircle,
+  Storm
 } from '@mui/icons-material'
 
 // Enhanced Space Theme - Refined Dark Palette
@@ -222,27 +235,22 @@ function Shell() {
       label: 'Dashboard', 
       color: '#06b6d4',
     },
-    { id: 'risk', icon: Warning, label: 'Risk', color: '#f59e0b' },
     { 
       id: 'analytics', 
       icon: Analytics, 
       label: 'Real-Time Analytics', 
       color: '#4f46e5',
     },
+    { id: 'risk', icon: Warning, label: 'Risk', color: '#f59e0b' },
+   
     { id: 'confidence', icon: MonetizationOn, label: 'Confidence', color: '#10b981' },
 
-    { 
-      id: 'research', 
-      icon: Science, 
-      label: 'Research Lab', 
-      color: '#f59e0b',
-    },
-    { 
-      id: 'security', 
-      icon: Security, 
-      label: 'Shield Status', 
-      color: '#f43f5e',
-    }
+    { id: 'pricing', icon: MonetizationOn, label: 'Pricing', color: '#10b981' },
+
+    { id: 'news', icon: Public, label: 'SWPC News', color: '#06b6d4' },
+    { id: 'kp', icon: Analytics, label: 'KP Dashboard', color: '#06b6d4' },
+    { id: 'insurance', icon: Public, label: 'Insurance Providers', color: '#06b6d4' },
+
   ]
 
   const recentAlerts = alerts?.slice(0, 5) || []
@@ -252,166 +260,64 @@ function Shell() {
     switch(activeFeature) {
       case 'dashboard':
         return (
-          <Box id="dashboard" sx={{
-            py: 6,
-            display: 'flex',
-            flexDirection: { xs: 'column', md: 'row' },
-            gap: { xs: 6, md: 10 },
-            justifyContent: 'center',
-            alignItems: 'flex-start',
-            width: '100%',
-          }}>
-            {/* Left: Asset Details Card */}
-            <Box sx={{
-              minWidth: 340,
-              maxWidth: 400,
-              bgcolor: 'rgba(36,40,59,0.98)',
-              borderRadius: 5,
-              boxShadow: '0 8px 32px rgba(79,70,229,0.10)',
-              p: { xs: 3, md: 4 },
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 4,
-              border: 'none',
-              backdropFilter: 'blur(6px)'
-            }}>
-              <Typography variant="h4" sx={{
-                color: '#f1f5f9',
-                fontWeight: 800,
-                mb: 3,
-                letterSpacing: 1,
-                fontFamily: '"Space Grotesk", sans-serif',
-              }}>
-                Asset Details
-              </Typography>
-              
-              {/* Orbit Dropdown */}
-              <Box>
-                <Typography variant="subtitle2" sx={{ color: '#94a3b8', fontWeight: 600, mb: 1 }}>
-                  Orbit
-                </Typography>
-                <Box sx={{
-                  bgcolor: '#23233a',
-                  borderRadius: 2,
-                  boxShadow: '0 2px 8px rgba(79,70,229,0.08)',
-                  p: 1,
-                  mb: 2
-                }}>
-                  <select
-                    style={{
-                      width: '100%',
-                      padding: '12px',
-                      borderRadius: '8px',
-                      border: 'none',
-                      background: 'transparent',
-                      color: '#e5e7eb',
-                      fontSize: '1.1rem',
-                      fontWeight: 600,
-                      outline: 'none'
-                    }}
-                    value={inputs.orbit}
-                    onChange={e => setInputs({ ...inputs, orbit: e.target.value })}
-                  >
-                    <option value="">Select Orbit</option>
-                    <option value="LEO">Low Earth Orbit</option>
-                    <option value="MEO">Medium Earth Orbit</option>
-                    <option value="GEO">Geostationary Orbit</option>
-                  </select>
-                </Box>
-              </Box>
-              
-              {/* Shielding Slider */}
-              <Box>
-                <Typography variant="subtitle2" sx={{ color: '#94a3b8', fontWeight: 600, mb: 1 }}>
-                  Shielding Level
-                </Typography>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <Typography variant="body2" sx={{ color: '#a78bfa', minWidth: 40 }}>Low</Typography>
-                  <input
-                    type="range"
-                    min={1}
-                    max={10}
-                    step={1}
-                    style={{
-                      flex: 1,
-                      accentColor: '#7c3aed',
-                      height: '4px',
-                      borderRadius: '2px'
-                    }}
-                    value={inputs.shielding || 1}
-                    onChange={e => setInputs({ ...inputs, shielding: e.target.value })}
-                  />
-                  <Typography variant="body2" sx={{ color: '#a78bfa', minWidth: 40 }}>High</Typography>
-                </Box>
-                <Typography variant="caption" sx={{ color: '#7c3aed', fontWeight: 700, mt: 1 }}>
-                  Level {inputs.shielding || 1}
-                </Typography>
-              </Box>
-              
-              {/* Asset Value Slider */}
-              <Box>
-                <Typography variant="subtitle2" sx={{ color: '#94a3b8', fontWeight: 600, mb: 1 }}>
-                  Asset Value (USD)
-                </Typography>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <Typography variant="body2" sx={{ color: '#f472b6', minWidth: 40 }}>$0</Typography>
-                  <input
-                    type="range"
-                    min={0}
-                    max={100000000}
-                    step={100000}
-                    style={{
-                      flex: 1,
-                      accentColor: '#f472b6',
-                      height: '4px',
-                      borderRadius: '2px'
-                    }}
-                    value={inputs.value || 0}
-                    onChange={e => setInputs({ ...inputs, value: e.target.value })}
-                  />
-                  <Typography variant="body2" sx={{ color: '#f472b6', minWidth: 40 }}>$100M</Typography>
-                </Box>
-                <Typography variant="caption" sx={{ color: '#a78bfa', fontWeight: 700, mt: 1 }}>
-                  ${Number(inputs.value || 0).toLocaleString()}
-                </Typography>
-              </Box>
-            </Box>
-            
-            {/* Right: Results & Graphs stacked vertically */}
-            <Box sx={{
-              flex: 1,
-              minWidth: 340,
-              maxWidth: 500,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 5,
-              alignItems: 'stretch',
-              justifyContent: 'flex-start',
-              pt: { xs: 4, md: 0 }
-            }}>
-              {/* Results */}
-              <Box sx={{
-                mb: 2,
-                p: 3,
-                borderRadius: 4,
-                background: 'linear-gradient(135deg, #23233a 0%, #181824 100%)',
-                boxShadow: '0 2px 16px rgba(79,70,229,0.08)'
-              }}>
-                <Typography variant="h6" sx={{ color: '#f1f5f9', fontWeight: 700, mb: 2 }}>
-                  Forecast Results
-                </Typography>
-                <Typography variant="subtitle1" sx={{ color: '#e5e7eb', fontWeight: 600, mb: 1 }}>
-                  Storm Probability: <span style={{ color: '#60a5fa', fontWeight: 700 }}>12%</span>
-                </Typography>
-                <Typography variant="subtitle1" sx={{ color: '#e5e7eb', fontWeight: 600, mb: 1 }}>
-                  Expected Loss: <span style={{ color: '#f59e0b', fontWeight: 700 }}>$24,500</span>
-                </Typography>
-                <Typography variant="subtitle1" sx={{ color: '#e5e7eb', fontWeight: 600 }}>
-                  Premium: <span style={{ color: '#10b981', fontWeight: 700 }}>$2,800</span>
-                </Typography>
-              </Box>
-            </Box>
-          </Box>
+          <div style={{ marginTop: 16, textAlign: 'left', maxWidth: 900, marginInline: 'auto' }}>
+  <div style={{ fontWeight: 800, fontSize: 18, marginBottom: 8 }}>
+    Direct answer:
+  </div>
+  <p style={{ margin: '8px 0', color: '#d1d5db' }}>
+    Cosmic Connect is a one‑stop B2B platform that turns raw space‑weather data into clear 72‑hour storm forecasts, quantifies asset risk and expected loss, recommends a premium with transparent assumptions, and connects directly to insurance providers for swift placement, with conservative caps and confidence bands to build trust in every output.
+  </p>
+
+  <div style={{ fontWeight: 700, marginTop: 14, marginBottom: 6, color: '#f1f5f9' }}>
+    What the product does
+  </div>
+  <p style={{ margin: '6px 0', color: '#d1d5db' }}>
+    Continuously ingests official solar‑wind and geomagnetic feeds, forecasts near‑term geomagnetic activity, and translates it into anomaly probability, expected loss, and a suggested premium tailored to each asset’s orbit, shielding, and value, so underwriters and operators can act on defensible, explainable numbers rather than opaque scores.
+  </p>
+
+  <div style={{ fontWeight: 700, marginTop: 14, marginBottom: 6, color: '#f1f5f9' }}>
+    How the formulas are implemented
+  </div>
+  <p style={{ margin: '6px 0', color: '#d1d5db' }}>
+    Anomaly probability: a peak‑Kp driven base probability is scaled by orbit profile and clipped to a conservative ceiling to avoid overstating risk in quiet conditions, ensuring realism across LEO, MEO, and GEO regimes, which directly feeds expected loss and premium calculations in a traceable chain.
+  </p>
+  <p style={{ margin: '6px 0', color: '#d1d5db' }}>
+    Expected loss: expected loss is computed as asset value multiplied by the adjusted anomaly probability, creating a linear, auditable link between forecasted conditions and financial exposure suitable for underwriting review and sensitivity testing.
+  </p>
+  <p style={{ margin: '6px 0', color: '#d1d5db' }}>
+    Premium recommendation: premium is a modest load on expected loss with explicit shielding discounts, allowing operators to see the monetary benefit of mitigations while preserving pricing discipline and transparency for carriers and brokers evaluating the quote.
+  </p>
+
+  <div style={{ fontWeight: 700, marginTop: 14, marginBottom: 6, color: '#f1f5f9' }}>
+    Trust‑building safeguards
+  </div>
+  <p style={{ margin: '6px 0', color: '#d1d5db' }}>
+    Conservative caps and quiet‑time anchoring: forecasts are blended toward a condition‑aware baseline and clipped within physical bounds, and the reported peak is capped under quiet solar wind to prevent spurious spikes from driving pricing, which keeps both risk and premium outputs stable and believable in routine operations.
+  </p>
+  <p style={{ margin: '6px 0', color: '#d1d5db' }}>
+    Confidence intervals: every peak‑Kp output is paired with a symmetric band to communicate uncertainty explicitly, so stakeholders avoid over‑reacting to a single point estimate and can price or plan with a proper sense of range rather than false precision.
+  </p>
+  <p style={{ margin: '6px 0', color: '#d1d5db' }}>
+    End‑to‑end transparency: each step—probability, expected loss, and premium—uses simple, inspectable equations that align with actuarial practice, and inputs, caps, and credits are disclosed, enabling underwriters to audit assumptions and operators to reproduce results in internal models if needed.
+  </p>
+
+  <div style={{ fontWeight: 700, marginTop: 14, marginBottom: 6, color: '#f1f5f9' }}>
+    Formulas
+  </div>
+  <p style={{ margin: '6px 0', color: '#d1d5db' }}>
+    Expected loss: <span style={{ fontFamily: 'monospace' }}>{'E[Loss] = AssetValue × p'}</span>, where <span style={{ fontFamily: 'monospace' }}>{'p'}</span> is the adjusted anomaly probability after orbit scaling and conservative caps.
+  </p>
+  <p style={{ margin: '6px 0', color: '#d1d5db' }}>
+    Premium base: <span style={{ fontFamily: 'monospace' }}>{'Premium_base = 1.10 × E[Loss]'}</span> (10% load to cover expenses/uncertainty).
+  </p>
+  <p style={{ margin: '6px 0', color: '#d1d5db' }}>
+    Shielding discount: <span style={{ fontFamily: 'monospace' }}>{'Premium = Premium_base × (1 − d_shield)'}</span>, with <span style={{ fontFamily: 'monospace' }}>{'d_shield ∈ {0, 0.05, 0.15, 0.25, 0.40}'}</span> for shielding levels 1–5.
+  </p>
+  <p style={{ margin: '6px 0', color: '#d1d5db' }}>
+    Orbit scaling and caps (for <span style={{ fontFamily: 'monospace' }}>p</span>): <span style={{ fontFamily: 'monospace' }}>{'p = clip( anomaly_prob(Kp_peak) × m_orbit, 0, 0.95 )'}</span>, where <span style={{ fontFamily: 'monospace' }}>{'m_orbit ∈ {1.0 LEO, 1.3 MEO, 1.6 GEO}'}</span>, with an additional quiet‑condition reduction <span style={{ fontFamily: 'monospace' }}>{'p ← clip(0.6 p, 0, 0.8)'}</span> to avoid overstating risk in benign regimes.
+  </p>
+</div>
+
         )
       
       case 'analytics':
@@ -421,23 +327,19 @@ function Shell() {
       
         case 'confidence':
           return <Confidence />
-        
+          case 'kp':
+            return <FlaskDashboard />
+            case 'insurance':
+            return <InsuranceProvider />
+          
       
-      case 'research':
-        return (
-          <Grid container spacing={3}>
-            <Grid item xs={12} lg={6}><ExplainPanel /></Grid>
-            <Grid item xs={12} lg={6}><LossChart /></Grid>
-          </Grid>
-        )
+          case 'pricing':
+            return <Pricing />
+          
       
-      case 'security':
-        return (
-          <Grid container spacing={3}>
-            <Grid item xs={12}><AlertsPanel /></Grid>
-            <Grid item xs={12} lg={6}><PremiumCard /></Grid>
-          </Grid>
-        )
+            case 'news':
+              return <News />
+            
       
       default:
         return <div>Feature coming soon...</div>
@@ -445,6 +347,60 @@ function Shell() {
   }
 
   const activeComponent = getActiveComponent()
+
+  // Email subscription state
+  const [emailDialogOpen, setEmailDialogOpen] = useState(false);
+  const [successDialogOpen, setSuccessDialogOpen] = useState(false);
+  const [emailAddress, setEmailAddress] = useState('');
+  const [emailError, setEmailError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [hasShownInitialPopup, setHasShownInitialPopup] = useState(false);
+
+  // Auto-popup effect
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (!hasShownInitialPopup) {
+        setEmailDialogOpen(true);
+        setHasShownInitialPopup(true);
+      }
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, [hasShownInitialPopup]);
+
+  // Email handlers
+  const handleEmailIconClick = () => setEmailDialogOpen(true);
+  const handleEmailDialogClose = () => {
+    setEmailDialogOpen(false);
+    setEmailAddress('');
+    setEmailError('');
+  };
+
+  const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+  const handleEmailSubmit = async () => {
+    setEmailError('');
+    if (!emailAddress.trim()) {
+      setEmailError('Email address is required');
+      return;
+    }
+    if (!validateEmail(emailAddress)) {
+      setEmailError('Please enter a valid email address');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      // API call simulation
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      setEmailDialogOpen(false);
+      setSuccessDialogOpen(true);
+      setEmailAddress('');
+    } catch (error) {
+      setEmailError('Failed to subscribe. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <ThemeProvider theme={theme}>
@@ -588,6 +544,26 @@ function Shell() {
               >
                 <Notifications sx={{ color: '#f1f5f9' }} />
               </Badge>
+            </IconButton>
+
+            {/* Email Subscription */}
+            <IconButton 
+              color="inherit"
+              onClick={handleEmailIconClick}
+              sx={{
+                width: 48,
+                height: 48,
+                background: 'linear-gradient(135deg, #1a1a22 0%, #2a2a35 100%)',
+                border: `1px solid ${alpha('#4f46e5', 0.3)}`,
+                borderRadius: 2,
+                '&:hover': {
+                  background: 'linear-gradient(135deg, #2a2a35 0%, #3a3a45 100%)',
+                  transform: 'translateY(-2px)',
+                  boxShadow: '0 8px 25px rgba(79, 70, 229, 0.4)'
+                }
+              }}
+            >
+              <Email sx={{ color: '#4f46e5', fontSize: '1.3rem' }} />
             </IconButton>
 
             {/* Mobile Menu Button */}
@@ -966,14 +942,7 @@ function Shell() {
             </Box>
           )}
 
-          {/* Controls Section - Only for Dashboard */}
-          {activeFeature === 'dashboard' && (
-            <Box sx={{ background: 'linear-gradient(135deg, #050507 0%, #0f0f14 100%)', py: 4 }}>
-              <Container maxWidth="xl">
-                <Controls />
-              </Container>
-            </Box>
-          )}
+         
 
           {/* Main Content */}
           <Box sx={{ 
@@ -1007,6 +976,106 @@ function Shell() {
           </Box>
         </>
       )}
+
+      {/* Email Dialog */}
+      <Dialog
+        open={emailDialogOpen}
+        onClose={handleEmailDialogClose}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{
+          sx: {
+            background: 'linear-gradient(135deg, #0f0f14 0%, #1a1a22 100%)',
+            border: `1px solid ${alpha('#4f46e5', 0.3)}`
+          }
+        }}
+      >
+        <DialogTitle sx={{ color: '#f1f5f9', fontFamily: '"Space Grotesk", sans-serif' }}>
+          Subscribe to Cosmic Shield Updates
+        </DialogTitle>
+        <DialogContent>
+          <TextField
+            autoFocus
+            margin="dense"
+            label="Email Address"
+            type="email"
+            fullWidth
+            variant="outlined"
+            value={emailAddress}
+            onChange={(e) => setEmailAddress(e.target.value)}
+            error={!!emailError}
+            helperText={emailError}
+            sx={{
+              '& .MuiOutlinedInput-root': {
+                '& fieldset': {
+                  borderColor: alpha('#4f46e5', 0.3),
+                },
+                '&:hover fieldset': {
+                  borderColor: '#4f46e5',
+                },
+                '&.Mui-focused fieldset': {
+                  borderColor: '#4f46e5',
+                },
+              },
+              '& .MuiInputLabel-root': {
+                color: '#94a3b8',
+              },
+              '& .MuiInputLabel-root.Mui-focused': {
+                color: '#4f46e5',
+              },
+            }}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleEmailDialogClose} sx={{ color: '#f1f5f9' }}>
+            Cancel
+          </Button>
+          <Button 
+            onClick={handleEmailSubmit} 
+            disabled={isSubmitting}
+            sx={{ 
+              color: '#f1f5f9',
+              background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #06b6d4 100%)',
+              '&:hover': {
+                background: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #06b6d4 100%)',
+              }
+            }}
+          >
+            {isSubmitting ? <CircularProgress size={24} sx={{ color: '#f1f5f9' }} /> : 'Subscribe'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Success Dialog */}
+      <Dialog
+        open={successDialogOpen}
+        onClose={() => setSuccessDialogOpen(false)}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{
+          sx: {
+            background: 'linear-gradient(135deg, #0f0f14 0%, #1a1a22 100%)',
+            border: `1px solid ${alpha('#4f46e5', 0.3)}`
+          }
+        }}
+      >
+        <DialogTitle sx={{ color: '#f1f5f9', fontFamily: '"Space Grotesk", sans-serif' }}>
+          Subscription Successful
+        </DialogTitle>
+        <DialogContent>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <CheckCircle sx={{ color: '#10b981', fontSize: '2rem' }} />
+            <Typography sx={{ color: '#f1f5f9', fontFamily: '"Space Grotesk", sans-serif' }}>
+              Thank you for subscribing to Cosmic Shield updates!
+            </Typography>
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setSuccessDialogOpen(false)} sx={{ color: '#f1f5f9' }}>
+            Close
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       {/* Global Styles */}
       <style>
